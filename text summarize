@@ -1,0 +1,43 @@
+import nltk
+from nltk.corpus import stopwords
+from nltk.tokenize import word_tokenize, sent_tokenize
+
+# Download necessary NLTK data (only the first time)
+nltk.download('punkt')
+nltk.download('stopwords')
+
+# Step 1: Read all reviews from file
+with open(r"C:\Users\varsh\OneDrive\Desktop\TEXT SUMMARIZER\reviews.txt", "r", encoding="utf-8") as file:
+    text = file.read()
+
+# Step 2: Tokenize words
+words = word_tokenize(text.lower())
+
+# Step 3: Remove stopwords and punctuation
+stop_words = set(stopwords.words("english"))
+filtered_words = [word for word in words if word.isalnum() and word not in stop_words]
+
+# Step 4: Create frequency table
+freq_table = {}
+for word in filtered_words:
+    freq_table[word] = freq_table.get(word, 0) + 1
+
+# Step 5: Tokenize text into sentences
+sentences = sent_tokenize(text)
+
+# Step 6: Score sentences based on frequency of important words
+sentence_scores = {}
+for sentence in sentences:
+    for word, freq in freq_table.items():
+        if word in sentence.lower():
+            sentence_scores[sentence] = sentence_scores.get(sentence, 0) + freq
+
+# Step 7: Select top 2-3 sentences for summary
+top_sentences = sorted(sentence_scores, key=sentence_scores.get, reverse=True)[:3]
+
+# Step 8: Combine them to form an overall review
+overall_review = " ".join(top_sentences)
+
+# Step 9: Print the result
+print("🟢 Overall Combined Review:")
+print(overall_review)
